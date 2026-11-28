@@ -6,8 +6,10 @@ shell_mode = "auto"
 new_cwd = "follow"
 
 [theme]
-name = "solarized"
+name = "vesper"
 auto_switch = true
+dark_name = "vesper"
+light_name = "solarized-light"
 
 [ui]
 mouse_capture = true
