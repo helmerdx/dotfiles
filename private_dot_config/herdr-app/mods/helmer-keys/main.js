@@ -3,6 +3,12 @@ import { h_flex, v_flex, Input, InputState } from "gpui-base";
 import { agents, closeOverlay, focused, hc, nextCommand, notify, openOverlay, props, run, theme } from "herdr";
 import { PREFIX_BINDINGS, prefixAction } from "./actions.js";
 
+const OVERLAY_HEIGHT = { prefix: 560, "new-tab": 240, resize: 116 };
+const RESIZE_DIRECTIONS = new Map([
+  ["h", "left"], ["j", "down"], ["k", "up"], ["l", "right"],
+  ["left", "left"], ["down", "down"], ["up", "up"], ["right", "right"],
+]);
+
 export default class MigratedShortcuts extends View {
   init(_properties, context) {
     this.mode = props()?.mode ?? "service";
@@ -39,13 +45,15 @@ export default class MigratedShortcuts extends View {
   }
 
   open(mode) {
+    const origin = focused();
+    if (mode === "resize" && !origin?.pane) return;
     openOverlay({
       mod: "helmer-keys",
       kind: "popup",
       at: "top",
       width: 620,
-      height: mode === "new-tab" ? 240 : 560,
-      props: { mode, origin: focused() },
+      height: OVERLAY_HEIGHT[mode],
+      props: { mode, origin },
     });
   }
 
@@ -90,6 +98,7 @@ export default class MigratedShortcuts extends View {
     this.dismiss();
     if (action.command === "agent") this.focusAgent(action.args.index);
     else if (action.command === "new-tab") this.open("new-tab");
+    else if (action.command === "resize-pane") this.open("resize");
     else if (action.command.startsWith("close-")) this.confirmClose(action.command.slice(6));
     else run(action.command, action.args);
   }
@@ -106,7 +115,13 @@ export default class MigratedShortcuts extends View {
 
   key(event, context) {
     if (event.key === "escape") this.dismiss();
-    else if (this.mode === "prefix") {
+    else if (this.mode === "resize") {
+      if (event.key === "enter") this.dismiss();
+      else {
+        const direction = RESIZE_DIRECTIONS.get(event.key);
+        if (direction) run("pane.resize", { direction, pane: this.origin.pane });
+      }
+    } else if (this.mode === "prefix") {
       const action = prefixAction(event);
       if (action) this.perform(action);
       else this.dismiss();
@@ -127,8 +142,12 @@ export default class MigratedShortcuts extends View {
     }
     const container = v_flex().id("migrated-shortcuts").track_focus(this.handle)
       .on_key_down((event, keyContext) => this.key(event, keyContext))
-      .w_full().h(this.mode === "new-tab" ? 240 : 560).min_h(0).p(20).gap(14)
+      .w_full().h(OVERLAY_HEIGHT[this.mode]).min_h(0).p(20).gap(14)
       .bg(colors.popover).text_color(colors.foreground).text_size(16);
+    if (this.mode === "resize") {
+      return container.child(div().text_size(22).font_semibold().child("Resize pane"))
+        .child(div().text_size(14).text_color(colors.muted).child("H/J/K/L or arrow keys to resize. Esc or Enter to finish."));
+    }
     if (this.mode === "new-tab") {
       return container.child(div().text_size(22).font_semibold().child("New tab"))
         .child(div().text_size(14).text_color(colors.muted).child("Choose a name. Escape cancels."))
@@ -148,6 +167,6 @@ export default class MigratedShortcuts extends View {
             .child(div().w(32).font_semibold().text_color(colors.accent).child(key))
             .child(div().flex_1().child(label)))))
       .child(div().text_size(14).text_color(colors.muted).child("1-9: agents in workspace order | Shift+1-9: tabs"))
-      .child(div().text_size(14).text_color(colors.muted).child("Resize: drag a divider. Copy: select text, then Cmd+C."));
+      .child(div().text_size(14).text_color(colors.muted).child("Copy: select text, then Cmd+C."));
   }
 }

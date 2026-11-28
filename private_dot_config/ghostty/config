@@ -61,6 +61,10 @@ keybind = super+7=unbind
 keybind = super+8=unbind
 keybind = super+9=unbind
 
+# Pass Option+arrows through to Herdr for previous and next tab.
+keybind = alt+arrow_left=unbind
+keybind = alt+arrow_right=unbind
+
 # Similar Tmux but with Ghostty
 # (ctrl b for tmux -> cmb b for ghostty)
 keybind = super+b>r=reload_config

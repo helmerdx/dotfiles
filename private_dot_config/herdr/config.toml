@@ -41,13 +41,16 @@ pane_history = false
 prefix = "ctrl+space"
 
 new_tab = "prefix+c"
-switch_tab = "prefix+shift+1..9"
+close_tab = "prefix+k"
+switch_tab = ["prefix+shift+1..9", "alt+1..9"]
 focus_agent = ["prefix+1..9", "cmd+1..9"]
-next_tab = ["prefix+n", "ctrl+alt+]"]
-previous_tab = ["prefix+p", "ctrl+alt+["]
+next_tab = ["prefix+n", "alt+right"]
+previous_tab = ["prefix+p", "alt+left"]
+move_tab_previous = "alt+shift+left"
+move_tab_next = "alt+shift+right"
 
 split_vertical = "prefix+v"
-split_horizontal = "prefix+minus"  # tmux: prefix + -
+split_horizontal = "prefix+h"
 
 # Herdr equivalent to your H/J/K/L resize workflow:
 resize_mode = "prefix+r"
@@ -62,14 +65,17 @@ zoom = "prefix+z"
 copy_mode = "prefix+y"
 
 workspace_picker = "prefix+w"
+new_workspace = "prefix+shift+c"
+previous_workspace = ["prefix+shift+p", "alt+up"]
+next_workspace = ["prefix+shift+n", "alt+down"]
 goto = "prefix+g"
 toggle_sidebar = "prefix+b"
 detach = "prefix+q"
 
-focus_pane_left = ["ctrl+alt+h"]
-focus_pane_down = ["ctrl+alt+j"]
-focus_pane_up = ["ctrl+alt+k"]
-focus_pane_right = ["ctrl+alt+l"]
+focus_pane_left = ["ctrl+alt+h", "ctrl+alt+left"]
+focus_pane_down = ["ctrl+alt+j", "ctrl+alt+down"]
+focus_pane_up = ["ctrl+alt+k", "ctrl+alt+up"]
+focus_pane_right = ["ctrl+alt+l", "ctrl+alt+right"]
 
 [[keys.command]]
 key = "ctrl+h"

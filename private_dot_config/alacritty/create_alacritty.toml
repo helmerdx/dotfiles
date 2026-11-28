@@ -131,3 +131,4 @@ opacity = 0.95
 padding.x = 10
 padding.y = 10
 decorations = "Buttonless"
+option_as_alt = "OnlyRight"

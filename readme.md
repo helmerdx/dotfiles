@@ -152,16 +152,19 @@ The migrated shortcuts apply only in this layout, so other layouts retain their 
 | Prefix then `,` or `Shift+T` | Rename the current tab |
 | `Cmd+1` through `Cmd+9` | Select an agent in stable space/tab/pane order |
 | `Ctrl+Alt+[` / `Ctrl+Alt+]` | Previous / next tab |
-| `Ctrl+Alt+H/J/K/L`, or prefix then `h/j/k/l` | Focus a pane |
-| Prefix then `v` / `-` | Split right / down |
+| `Ctrl+Alt+Arrow` or `Ctrl+Alt+H/J/K/L` | Focus a pane |
+| Prefix then `v` / `h` | Split right / down |
+| Prefix then `r` | Resize with `h/j/k/l` or arrows; `Esc` or `Enter` finishes |
 | Prefix then `Shift+H/J/K/L` | Swap panes |
-| Prefix then `x` / `Shift+X` / `Shift+D` | Confirm closing a pane / tab / space |
+| Prefix then `x` / `k` / `Shift+D` | Confirm closing a pane / tab / space |
+| Prefix then `Shift+C` / `Shift+W` | Create / rename a space |
+| Prefix then `Shift+P` / `Shift+N` | Previous / next space |
 | Prefix then `z`, `w` or `g`, `b`, `q` | Zoom, picker, sidebar, close the window while terminals keep running |
 | `Ctrl+Space` twice | Send a literal prefix to the focused terminal through `hc keys` |
 
 The `helmer-keys` mod keeps the prefix open until a key is pressed or Escape cancels. Its button appears in the status bar. Agent numbers follow workspace order rather than the sidebar's dynamic priority sorting. `Cmd+T` also asks for a tab name; `Cmd+W` and `Cmd+Shift+W` confirm closing tabs and panes. Vim/Neovim configuration is unchanged, and plain `Ctrl+H/J/K/L` stays with terminal programs.
 
-Some TUI settings have no desktop equivalent in herdr-app 0.1.15: keyboard resize mode (drag dividers instead), copy mode (select text and use `Cmd+C`), delayed system notifications, the 50 MiB scrollback setting, and automatic restoration of agent conversations after a core restart. The desktop renderer currently has a fixed 10 MB / 10,000-line scrollback limit. New panes follow the focused folder; kept terminals recover as shells after a restart. The old TUI config and its sessions remain independent.
+The desktop resize shortcut uses `pane.resize`, available in herdr-app 0.1.18. Some TUI settings have no desktop equivalent: copy mode (select text and use `Cmd+C`), delayed system notifications, the 50 MiB scrollback setting, and automatic restoration of agent conversations after a core restart. The desktop renderer currently has a fixed 10 MB / 10,000-line scrollback limit. New panes follow the focused folder; kept terminals recover as shells after a restart. The old TUI config and its sessions remain independent.
 
 ## Neovim plugins
 

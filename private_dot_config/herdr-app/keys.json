@@ -89,7 +89,11 @@
     "ctrl-alt-h": "pane.go:left",
     "ctrl-alt-j": "pane.go:down",
     "ctrl-alt-k": "pane.go:up",
-    "ctrl-alt-l": "pane.go:right"
+    "ctrl-alt-l": "pane.go:right",
+    "ctrl-alt-left": "pane.go:left",
+    "ctrl-alt-down": "pane.go:down",
+    "ctrl-alt-up": "pane.go:up",
+    "ctrl-alt-right": "pane.go:right"
   },
   "mod:helmer-keys": {
     "ctrl-space": "helmer-keys.send-prefix"
