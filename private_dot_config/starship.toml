@@ -4,6 +4,7 @@ command_timeout = 5000
 
 add_newline = false
 
+# Optional sections include their separator so empty modules leave no block behind.
 format = """
 [](color_orange)\
 $os\
@@ -12,11 +13,11 @@ $username\
 ${env_var.PROMPT_HOSTNAME}\
 [](bg:color_yellow fg:color_hostname)\
 $directory\
-[](fg:color_yellow bg:color_aqua)\
+([](fg:prev_bg bg:color_aqua)\
 $git_branch\
 $git_status\
-$git_metrics\
-[](fg:color_aqua bg:color_blue)\
+$git_metrics)\
+([](fg:prev_bg bg:color_blue)\
 $c\
 $rust\
 $golang\
@@ -26,11 +27,11 @@ $java\
 $kotlin\
 $haskell\
 $python\
-$package\
-[](fg:color_blue bg:color_bg3)\
+$package)\
+([](fg:prev_bg bg:color_bg3)\
 $docker_context\
-$conda\
-[ ](fg:color_bg3)\
+$conda)\
+[ ](fg:prev_bg)\
 $cmd_duration\
 $line_break$character"""
 
