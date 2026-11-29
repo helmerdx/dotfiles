@@ -495,11 +495,15 @@ fi
 fpath=("{{ .chezmoi.homeDir }}/.local/share/zsh/site-functions" $fpath)
 {{- if $omarchyZsh }}
 
-# Load Omarchy last so its aliases, keybindings, and completion take precedence.
+# Load Omarchy near the end so its keybindings and completion take precedence.
 unalias ga gd tds 2>/dev/null || true
 source /usr/share/omarchy-zsh/shell/zoptions
 source /usr/share/omarchy-zsh/shell/all
 {{- end }}
+
+if [[ -r "$HOME/.config/shell/omarchy-shortcuts.sh" ]]; then
+  source "$HOME/.config/shell/omarchy-shortcuts.sh"
+fi
 
 if [[ -r "$HOME/.config/shell/codex-aliases.sh" ]]; then
   source "$HOME/.config/shell/codex-aliases.sh"

@@ -32,6 +32,10 @@ else
 fi
 {{- end }}
 
+if [[ $- == *i* && -r "$HOME/.config/shell/omarchy-shortcuts.sh" ]]; then
+  source "$HOME/.config/shell/omarchy-shortcuts.sh"
+fi
+
 if [[ $- == *i* && -r "$HOME/.config/shell/codex-aliases.sh" ]]; then
   source "$HOME/.config/shell/codex-aliases.sh"
 fi
