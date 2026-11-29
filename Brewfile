@@ -56,5 +56,12 @@ brew "rustup"
 brew "zoxide"
 
 cask "alacritty"
-cask "herdr-app"
+# Homebrew packages the desktop app; install its separate core if missing.
+cask "herdr-app", postinstall: <<~'SH'
+  /bin/bash -o pipefail -c '
+    command -v herdr-core >/dev/null 2>&1 ||
+      [ -x "$HOME/.local/bin/herdr-core" ] ||
+      curl -fsSL https://releases.herdr.dev/core/install.sh | /bin/sh
+  '
+SH
 cask "kitty"
