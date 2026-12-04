@@ -56,6 +56,7 @@ brew "rustup"
 brew "zoxide"
 
 cask "alacritty"
+cask "neovide"
 # Homebrew packages the desktop app; install its separate core if missing.
 cask "herdr-app", postinstall: <<~'SH'
   /bin/bash -o pipefail -c '
