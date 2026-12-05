@@ -77,6 +77,10 @@ focus_pane_down = ["ctrl+alt+j", "ctrl+alt+down"]
 focus_pane_up = ["ctrl+alt+k", "ctrl+alt+up"]
 focus_pane_right = ["ctrl+alt+l", "ctrl+alt+right"]
 
+# Same as Rex: cmd+] next pane, cmd+[ previous pane
+cycle_pane_next = "cmd+]"
+cycle_pane_previous = "cmd+["
+
 [[keys.command]]
 key = "ctrl+h"
 type = "plugin_action"
