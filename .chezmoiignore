@@ -23,3 +23,8 @@ skills-lock.json
 # The app generates these files for its personal mods.
 .config/herdr-app/mods/*/*.d.ts
 .config/herdr-app/mods/*/jsconfig.json
+
+{{- if ne .chezmoi.os "darwin" }}
+# The desktop key map in this repo uses macOS shortcuts.
+.config/herdr-app/keys.json
+{{- end }}

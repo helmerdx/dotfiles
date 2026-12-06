@@ -104,3 +104,8 @@ key = "ctrl+l"
 type = "plugin_action"
 command = "vim-herdr-navigation.right"
 description = "navigate right (vim/herdr)"
+{{- if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy") }}
+
+[update]
+version_check = false
+{{- end }}
