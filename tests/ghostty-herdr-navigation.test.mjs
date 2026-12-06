@@ -10,7 +10,7 @@ test("Ghostty leaves Cmd+numbers available to Herdr and preserves prefixed tab n
   context.after(() => rmSync(temporaryDirectory, { recursive: true, force: true }));
   const configDirectory = join(temporaryDirectory, "ghostty");
   mkdirSync(configDirectory);
-  copyFileSync(new URL("../private_dot_config/ghostty/config", import.meta.url), join(configDirectory, "config"));
+  copyFileSync(new URL("../private_dot_config/ghostty/create_config", import.meta.url), join(configDirectory, "config"));
 
   const result = spawnSync("ghostty", ["+list-keybinds"], {
     encoding: "utf8",
