@@ -1,0 +1,9 @@
+fork = true
+
+[font]
+normal = [{ family = "MonoLisaCode Helmer Nerd Font Variable 3.5.1", style = "W600" }]
+size = 18
+edging = "antialias"
+
+[font.features]
+"MonoLisaCode Helmer Nerd Font Variable 3.5.1" = ["+zero", "+dlig", "+ss02", "+ss03", "+ss10"]

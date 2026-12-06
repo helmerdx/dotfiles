@@ -20,6 +20,11 @@ n() {
   fi
 }
 
+if [[ $OSTYPE == darwin* ]]; then
+  alias nv='neovide --reuse-instance'
+else
+  alias nv='neovide'
+fi
 alias h='herdr'
 
 if command -v eza >/dev/null 2>&1; then
