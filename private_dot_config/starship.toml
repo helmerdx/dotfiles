@@ -9,9 +9,10 @@ format = """
 [](color_orange)\
 $os\
 $username\
-[](bg:color_hostname fg:color_orange)\
+([](bg:color_hostname fg:color_orange)\
 ${env_var.PROMPT_HOSTNAME}\
-[](bg:color_yellow fg:color_hostname)\
+$hostname)\
+[](bg:color_yellow fg:prev_bg)\
 $directory\
 ([](fg:prev_bg bg:color_aqua)\
 $git_branch\
@@ -90,10 +91,16 @@ style_user = "bg:color_orange fg:color_fg0"
 style_root = "bg:color_orange fg:color_fg0"
 format = '[ $user ]($style)'
 
-# Set in ~/.zshrc: the stable machine name to `ssh <name>.local` to.
+# Prefer the stable machine name exported by ~/.zshrc when available.
 [env_var.PROMPT_HOSTNAME]
 style = "bg:color_hostname fg:color_fg0"
 format = '[ $env_value ]($style)'
+
+[hostname]
+ssh_only = false
+detect_env_vars = ['!PROMPT_HOSTNAME']
+style = "bg:color_hostname fg:color_fg0"
+format = '[ $hostname ]($style)'
 
 [directory]
 style = "fg:color_fg0 bg:color_yellow"
