@@ -63,7 +63,11 @@ Raspbian = "󰐿"
 Mint = "󰣭"
 Macos = "󰀵"
 Manjaro = ""
+{{- if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy") (stat "/usr/share/fonts/omarchy/omarchy.ttf") }}
+Linux = "\uE900"
+{{- else }}
 Linux = "󰌽"
+{{- end }}
 Gentoo = "󰣨"
 Fedora = "󰣛"
 Alpine = ""

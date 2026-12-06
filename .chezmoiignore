@@ -32,3 +32,8 @@ skills-lock.json
 # The desktop key map in this repo uses macOS shortcuts.
 .config/herdr-app/keys.json
 {{- end }}
+
+{{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy") (stat "/usr/share/fonts/omarchy/omarchy.ttf")) }}
+.config/fontconfig/conf.d/70-omarchy-foot-logo.conf
+.config/foot/foot.ini
+{{- end }}
