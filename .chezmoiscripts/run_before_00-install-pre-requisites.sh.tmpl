@@ -43,6 +43,10 @@ fi
 if ! exist wget; then
   sudo pacman -S --noconfirm wget
 fi
+{{-   else if eq .chezmoi.osRelease.id "omarchy" }}
+if ! exist diff-so-fancy; then
+  omarchy pkg add diff-so-fancy
+fi
 {{-   else if eq .chezmoi.osRelease.id "fedora" }}
 if ! exist git; then
   sudo dnf install -y git

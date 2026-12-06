@@ -1,7 +1,12 @@
 {{- $work := (default false (env "WORK_ENV")) -}}
 
 diff:
-  pager: diff-so-fancy
+  pager: >-
+    sh -c 'if command -v diff-so-fancy >/dev/null 2>&1; then
+      exec diff-so-fancy;
+    else
+      exec cat;
+    fi'
   exclude: [scripts, externals]
 data:
   isWorkComputer: {{ $work }}
