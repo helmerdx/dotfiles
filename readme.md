@@ -168,11 +168,11 @@ The desktop resize shortcut uses `pane.resize`, available in herdr-app 0.1.18. S
 
 ## Neovim plugins
 
-Every machine runs exactly the plugins and versions in `private_dot_config/nvim/lazy-lock.json`. On any change to the lockfile, the LazyVim extras, or a file under `nvim/lua/`, `chezmoi apply` installs missing plugins, pins all of them to the lockfile, and removes plugins the spec no longer declares.
+On any change to `private_dot_config/nvim/lazy-lock.json`, the LazyVim extras, or a file under `nvim/lua/`, `chezmoi apply` installs missing plugins, restores shared versions from that lockfile, and removes plugins the active spec no longer declares. On Omarchy, Lazy keeps the active lockfile so it can also pin plugins declared by the local theme configuration.
 
 - LazyVim extras live in `private_dot_config/nvim/modify_lazyvim.json`. chezmoi owns only the `extras` list there; LazyVim keeps managing `news` and `version`. Change extras in that file rather than with `:LazyExtras`, which chezmoi would revert.
 - Theme plugins are declared in `nvim/lua/plugins/themes.lua` so every machine has the same set. The active theme is per machine: `colorscheme.lua` is created once and never overwritten.
-- To update plugins, run `:Lazy update` on one machine, then `chezmoi re-add ~/.config/nvim/lazy-lock.json` and commit.
+- To update the shared pins, use a machine that applies the shared lockfile. Run `:Lazy update`, then `chezmoi re-add ~/.config/nvim/lazy-lock.json` and commit.
 
 ## Creating an ~/.nvimrc (Custom Neovim) and ~/.ovimrc (Custom Original Vim)
 

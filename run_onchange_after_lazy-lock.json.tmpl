@@ -1,9 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# Keep Neovim plugins identical to the dotfiles on every machine: install the
-# missing ones, pin all of them to lazy-lock.json and remove any plugin the
-# spec no longer declares.
+# Install the declared plugins, restore the shared pins, and clean unused plugins.
 # chezmoi re-runs this whenever one of the inputs below changes:
 # private_dot_config/nvim/lazy-lock.json {{ include "private_dot_config/nvim/lazy-lock.json" | sha256sum }}
 # private_dot_config/nvim/modify_lazyvim.json {{ include "private_dot_config/nvim/modify_lazyvim.json" | sha256sum }}
@@ -16,44 +14,88 @@ if ! command -v nvim >/dev/null 2>&1; then
   exit 0
 fi
 
-# nvim exits 0 even when a plugin fails to clone, so verify the result against
-# the dotfiles' lockfile and fail (chezmoi then re-runs this on the next apply).
-verify_script=$(mktemp)
-trap 'rm -f "$verify_script"' EXIT
-cat > "$verify_script" <<'LUA'
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/${NVIM_APPNAME:-nvim}"
+sync_dir=$(mktemp -d "$config_dir/.chezmoi-sync.XXXXXXXX")
+trap 'rm -rf -- "$sync_dir"' EXIT
+repo_lockfile={{ joinPath .chezmoi.sourceDir "private_dot_config/nvim/lazy-lock.json" | quote }}
+cp "$repo_lockfile" "$sync_dir/lazy-lock.json"
+
+cat > "$sync_dir/sync.lua" <<'LUA'
 local Config = require("lazy.core.config")
 local Git = require("lazy.manage.git")
-local lock = vim.json.decode(table.concat(vim.fn.readfile(vim.env.DOTFILES_LAZY_LOCK), "\n"))
+local Lock = require("lazy.manage.lock")
+local Manage = require("lazy.manage")
+
+local function read_lock(path)
+  return vim.json.decode(table.concat(vim.fn.readfile(path), "\n"))
+end
+
+local shared_pins = read_lock(vim.env.DOTFILES_NVIM_SHARED_PINS)
+local pins = shared_pins
+local keep_local_plugins = vim.env.DOTFILES_NVIM_KEEP_LOCAL_PLUGINS == "1"
+local active_lockfile = vim.fn.stdpath("config") .. "/lazy-lock.json"
+if keep_local_plugins and vim.fn.filereadable(active_lockfile) == 1 then
+  pins = vim.tbl_extend("force", read_lock(active_lockfile), shared_pins)
+end
+
 local problems = {}
-for name, plugin in pairs(Config.plugins) do
-  local info = plugin._.installed and Git.info(plugin.dir)
-  if not lock[name] then
-    table.insert(problems, name .. ": declared by the spec but not pinned in lazy-lock.json")
-  elseif not info then
-    table.insert(problems, name .. ": not installed")
-  elseif info.commit ~= lock[name].commit then
-    table.insert(problems, name .. ": at " .. info.commit .. ", expected " .. lock[name].commit)
+local function fail_on_problems()
+  if #problems > 0 then
+    table.sort(problems)
+    io.stderr:write("Neovim plugins do not match the dotfiles:\n  " .. table.concat(problems, "\n  ") .. "\n")
+    vim.cmd("cquit 1")
   end
 end
-for name in pairs(lock) do
+
+for name in pairs(Config.plugins) do
+  if not keep_local_plugins and not shared_pins[name] then
+    table.insert(problems, name .. ": declared by the spec but not pinned in lazy-lock.json")
+  end
+end
+for name in pairs(shared_pins) do
   if not Config.plugins[name] then
     table.insert(problems, name .. ": pinned in lazy-lock.json but not declared by the spec")
   end
 end
+fail_on_problems()
+
+Lock.lock = vim.deepcopy(pins)
+Lock._loaded = true
+Manage.install({ wait = true, show = false, lockfile = true })
+
+-- Install rewrites Lazy's in-memory lock with the installed commits.
+Lock.lock = vim.deepcopy(pins)
+Manage.restore({ wait = true, show = false, plugins = vim.tbl_keys(pins) })
+
+-- Lazy can exit successfully even when cloning or checkout fails.
+for name, plugin in pairs(Config.plugins) do
+  if not plugin._.is_local then
+    local info = plugin._.installed and Git.info(plugin.dir)
+    if not info then
+      table.insert(problems, name .. ": not installed")
+    elseif pins[name] and info.commit ~= pins[name].commit then
+      table.insert(problems, name .. ": at " .. info.commit .. ", expected " .. pins[name].commit)
+    end
+  end
+end
+fail_on_problems()
+
+Manage.clean({ wait = true, show = false })
 for name, kind in vim.fs.dir(Config.options.root) do
   if kind == "directory" and not Config.plugins[name] then
     table.insert(problems, name .. ": installed but not declared by the spec")
   end
 end
-if #problems > 0 then
-  table.sort(problems)
-  io.stderr:write("Neovim plugins do not match the dotfiles:\n  " .. table.concat(problems, "\n  ") .. "\n")
-  vim.cmd("cquit 1")
-end
-vim.cmd("qa")
+fail_on_problems()
 LUA
 
 echo "Syncing Neovim plugins with the dotfiles..."
-DOTFILES_LAZY_LOCK={{ joinPath .chezmoi.sourceDir "private_dot_config/nvim/lazy-lock.json" | quote }} \
-  nvim --headless "+Lazy! install" "+Lazy! restore" "+Lazy! clean" "+luafile $verify_script"
+DOTFILES_NVIM_SHARED_PINS="$repo_lockfile" \
+DOTFILES_NVIM_SYNC_LOCKFILE="$sync_dir/lazy-lock.json" \
+DOTFILES_NVIM_SYNC_SCRIPT="$sync_dir/sync.lua" \
+DOTFILES_NVIM_KEEP_LOCAL_PLUGINS={{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy") }}1{{ else }}0{{ end }} \
+  nvim --headless '+lua local ok, err = pcall(dofile, vim.env.DOTFILES_NVIM_SYNC_SCRIPT); if not ok then io.stderr:write(err .. "\n"); vim.cmd("cquit 1") end' +qa
+{{- if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy") }}
+mv -- "$sync_dir/lazy-lock.json" "$config_dir/lazy-lock.json"
+{{- end }}
 echo "Neovim plugins synced successfully!"
